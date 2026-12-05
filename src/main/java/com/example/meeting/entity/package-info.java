@@ -1,4 +1,4 @@
 /**
- * 数据库实体包，实体类在后续阶段编写。
+ * 会议室与预约的数据库实体。
  */
 package com.example.meeting.entity;

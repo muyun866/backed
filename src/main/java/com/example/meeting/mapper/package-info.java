@@ -1,4 +1,4 @@
 /**
- * 数据访问接口包，映射器在后续阶段编写。
+ * 账号检查、会议室和预约的数据访问接口。
  */
 package com.example.meeting.mapper;

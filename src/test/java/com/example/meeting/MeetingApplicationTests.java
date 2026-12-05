@@ -11,8 +11,8 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 阶段三验收：验证应用上下文、真实数据库连接、四张表及初始化数据。
- * 测试只读，不写入或清空数据库。
+ * 验证应用启动、真实数据库连接、四张表及初始化数据。
+ * 测试方法只读；启动时仅在独立测试库初始化表和演示数据。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -27,7 +27,7 @@ class MeetingApplicationTests {
 
     @Test
     void shouldStartWebServer() {
-        // 本阶段没有业务接口，根路径应返回 404，证明端口已实际响应。
+        // 后端不提供根路径页面；404 响应证明服务端口已实际响应。
         assertThat(restTemplate.getForEntity("/", String.class).getStatusCode().value())
                 .isEqualTo(404);
     }
