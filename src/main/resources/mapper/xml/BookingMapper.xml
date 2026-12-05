@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.meeting.mapper.BookingMapper">
+    <select id="findById" resultType="Booking">
+        SELECT * FROM booking WHERE id = #{id}
+    </select>
+    <select id="lockById" resultType="Booking">
+        SELECT * FROM booking WHERE id = #{id} FOR UPDATE
+    </select>
+    <select id="roomConflicts" resultType="int">
+        SELECT COUNT(*) FROM booking WHERE room_id = #{roomId} AND status IN (0, 1)
+          AND start_time &lt; #{end} AND end_time &gt; #{start}
+    </select>
+    <select id="employeeConflicts" resultType="int">
+        SELECT COUNT(*) FROM booking WHERE employee_id = #{employeeId} AND status IN (0, 1)
+          AND start_time &lt; #{end} AND end_time &gt; #{start}
+    </select>
+    <select id="activeRoomBookings" resultType="int">
+        SELECT COUNT(*) FROM booking WHERE room_id = #{roomId} AND status IN (0, 1) AND end_time &gt; #{now}
+    </select>
+    <insert id="insert" parameterType="Booking" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO booking (room_id, employee_id, start_time, end_time, attendee_count, purpose, status)
+        VALUES (#{roomId}, #{employeeId}, #{startTime}, #{endTime}, #{attendeeCount}, #{purpose}, #{status})
+    </insert>
+    <update id="changeStatus">
+        UPDATE booking SET status = #{newStatus}
+        <if test="managerId != null">
+            , manager_id = #{managerId}, approved_at = #{approvedAt}, reject_reason = #{reason}
+        </if>
+        WHERE id = #{id} AND status = #{oldStatus}
+    </update>
+    <!-- 历史查询保留会议室关联，不过滤会议室删除标记或停用状态。 -->
+    <sql id="bookingView">
+        SELECT b.*, r.room_no, r.room_name, e.real_name AS employee_name, m.real_name AS manager_name
+        FROM booking b JOIN meeting_room r ON r.id = b.room_id
+        JOIN employee e ON e.id = b.employee_id
+        LEFT JOIN manager m ON m.id = b.manager_id
+    </sql>
+    <select id="findBookings" resultType="com.example.meeting.dto.response.BookingVO">
+        <include refid="bookingView"/>
+        <where>
+            <if test="query.status != null">AND b.status = #{query.status}</if>
+            <if test="query.employeeId != null">AND b.employee_id = #{query.employeeId}</if>
+            <if test="query.roomId != null">AND b.room_id = #{query.roomId}</if>
+            <if test="query.startTimeFrom != null">AND b.start_time &gt;= #{query.startTimeFrom}</if>
+            <if test="query.startTimeTo != null">AND b.start_time &lt; #{query.startTimeTo}</if>
+            <if test="query.includeFinished != null and !query.includeFinished">
+                AND NOT (b.status = 1 AND b.end_time &lt;= #{now})
+            </if>
+        </where>
+        <choose>
+            <when test="query.status != null and query.status == 0">ORDER BY b.start_time, b.id</when>
+            <otherwise>ORDER BY b.created_at DESC, b.id DESC</otherwise>
+        </choose>
+    </select>
+    <select id="schedule" resultType="com.example.meeting.dto.response.BookingVO">
+        <include refid="bookingView"/>
+        WHERE b.room_id = #{roomId} AND b.status IN (0, 1)
+          AND b.start_time &lt; #{end} AND b.end_time &gt; #{start}
+        ORDER BY b.start_time, b.id
+    </select>
+</mapper>

@@ -1,0 +1,24 @@
+package com.example.meeting.enums;
+
+/** 仅保存状态与编码，不引入状态模式。 */
+public enum BookingStatus {
+    PENDING(0, "待审批"), APPROVED(1, "已通过"), REJECTED(2, "已拒绝"), CANCELLED(3, "已取消");
+
+    private final int code;
+    private final String description;
+
+    BookingStatus(int code, String description) {
+        this.code = code;
+        this.description = description;
+    }
+
+    public int getCode() { return code; }
+    public String getDescription() { return description; }
+
+    public static BookingStatus fromCode(int code) {
+        for (BookingStatus status : values()) {
+            if (status.code == code) { return status; }
+        }
+        throw new IllegalArgumentException("未知预约状态编码");
+    }
+}

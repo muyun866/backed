@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.meeting.mapper.MeetingRoomMapper">
+    <select id="findById" resultType="MeetingRoom">
+        SELECT * FROM meeting_room WHERE id = #{id}
+    </select>
+    <select id="lockById" resultType="MeetingRoom">
+        SELECT * FROM meeting_room WHERE id = #{id} FOR UPDATE
+    </select>
+    <select id="findRooms" resultType="MeetingRoom">
+        SELECT r.* FROM meeting_room r
+        WHERE r.is_deleted = 0
+        <if test="!includeDisabled">AND r.status = 1</if>
+        <if test="query.minCapacity != null">AND r.capacity &gt;= #{query.minCapacity}</if>
+        <if test="query.location != null and query.location != ''">
+            AND LOCATE(#{query.location}, r.location) &gt; 0
+        </if>
+        <if test="query.needApproval != null">AND r.need_approval = #{query.needApproval}</if>
+        <if test="query.startTime != null">
+            AND NOT EXISTS (
+                SELECT 1 FROM booking b WHERE b.room_id = r.id AND b.status IN (0, 1)
+                  AND b.start_time &lt; #{query.endTime} AND b.end_time &gt; #{query.startTime}
+            )
+        </if>
+        ORDER BY r.id
+    </select>
+    <insert id="insert" parameterType="MeetingRoom" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO meeting_room (room_no, room_name, location, capacity, need_approval, status, remark)
+        VALUES (#{roomNo}, #{roomName}, #{location}, #{capacity}, #{needApproval}, #{status}, #{remark})
+    </insert>
+    <update id="update" parameterType="MeetingRoom">
+        UPDATE meeting_room SET room_no = #{roomNo}, room_name = #{roomName}, location = #{location},
+            capacity = #{capacity}, need_approval = #{needApproval}, status = #{status}, remark = #{remark}
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+    <update id="softDelete">
+        UPDATE meeting_room SET is_deleted = 1 WHERE id = #{id} AND is_deleted = 0
+    </update>
+</mapper>

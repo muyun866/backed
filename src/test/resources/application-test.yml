@@ -1,0 +1,4 @@
+spring:
+  datasource:
+    # 固定独立测试库，不能指向业务库。密码仍由环境变量提供。
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/meeting_project_test?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true
