@@ -3,7 +3,6 @@ package com.example.meeting.common;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -30,11 +29,6 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<Result<Void>> invalidArgument(Exception exception) {
         return error(ResultCode.INVALID_ARGUMENT);
-    }
-
-    @ExceptionHandler(DuplicateKeyException.class)
-    public ResponseEntity<Result<Void>> duplicate(DuplicateKeyException exception) {
-        return error(ResultCode.DUPLICATE_ROOM_NO);
     }
 
     @ExceptionHandler(PessimisticLockingFailureException.class)

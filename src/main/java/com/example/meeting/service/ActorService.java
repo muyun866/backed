@@ -5,7 +5,6 @@ import com.example.meeting.common.ResultCode;
 import com.example.meeting.mapper.ActorMapper;
 import org.springframework.stereotype.Service;
 
-/** 编号检查只适用于本地练习，不等于身份认证。 */
 @Service
 public class ActorService {
     private final ActorMapper mapper;

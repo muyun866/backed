@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS employee (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_emp_no (emp_no),
     CONSTRAINT ck_employee_status CHECK (status IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='员工';
 
@@ -30,7 +29,6 @@ CREATE TABLE IF NOT EXISTS manager (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_mgr_no (mgr_no),
     CONSTRAINT ck_manager_status CHECK (status IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='管理员';
 
@@ -47,7 +45,6 @@ CREATE TABLE IF NOT EXISTS meeting_room (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_room_no (room_no),
     CONSTRAINT ck_room_capacity CHECK (capacity > 0),
     CONSTRAINT ck_room_approval CHECK (need_approval IN (0, 1)),
     CONSTRAINT ck_room_status CHECK (status IN (0, 1)),
@@ -69,9 +66,9 @@ CREATE TABLE IF NOT EXISTS booking (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    -- 以下三个索引仅用于支撑外键约束，本项目不额外建立业务查询索引
     KEY idx_booking_room_period (room_id, start_time, end_time),
     KEY idx_booking_employee_period (employee_id, start_time),
-    KEY idx_booking_status_start (status, start_time),
     KEY idx_booking_manager (manager_id),
     CONSTRAINT fk_booking_room FOREIGN KEY (room_id)
         REFERENCES meeting_room (id) ON DELETE RESTRICT,

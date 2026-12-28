@@ -189,12 +189,16 @@ class ApiIntegrationTest {
 
     @Test
     void shouldCreateEditDisableAndListRoomThroughApi() throws Exception {
-        mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
+        // 本项目不使用唯一索引，也不做门牌号查重，重复门牌号允许创建。
+        var first = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(roomRequest("TEST-C", false, 1, 6))))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data").isNumber());
-        mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data").isNumber()).andReturn();
+        var second = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(roomRequest("TEST-C", false, 1, 6))))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(1009));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data").isNumber()).andReturn();
+        long firstId = json.readTree(first.getResponse().getContentAsString()).path("data").asLong();
+        long secondId = json.readTree(second.getResponse().getContentAsString()).path("data").asLong();
+        assertThat(secondId).isNotEqualTo(firstId);
         mvc.perform(put("/api/rooms/{id}", freeRoom).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(roomRequest("TEST-B", false, 0, 20))))
                 .andExpect(status().isOk());

@@ -12,7 +12,6 @@ public enum ResultCode {
     BOOKING_NOT_FOUND(1006, "预约不存在", HttpStatus.NOT_FOUND),
     INVALID_STATE(1007, "当前状态或时间不允许该操作", HttpStatus.CONFLICT),
     NOT_OWNER(1008, "只能操作自己的预约", HttpStatus.FORBIDDEN),
-    DUPLICATE_ROOM_NO(1009, "会议室门牌号已存在", HttpStatus.CONFLICT),
     INVALID_ACTOR(1010, "员工或管理员不存在或已冻结", HttpStatus.FORBIDDEN),
     ROOM_HAS_BOOKINGS(1011, "会议室存在未结束的有效预约，不能停用、删除或缩小容量", HttpStatus.CONFLICT),
     CONCURRENT_OPERATION(1012, "操作发生并发冲突，请稍后重试", HttpStatus.CONFLICT),
@@ -29,7 +28,13 @@ public enum ResultCode {
         this.httpStatus = httpStatus;
     }
 
-    public int getCode() { return code; }
-    public String getMessage() { return message; }
-    public HttpStatus getHttpStatus() { return httpStatus; }
+    public int getCode() {
+        return code;
+    }
+    public String getMessage() {
+        return message;
+    }
+    public HttpStatus getHttpStatus() {
+        return httpStatus;
+    }
 }
