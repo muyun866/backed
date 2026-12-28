@@ -6,3 +6,13 @@
 /.env
 /application-local.yml
 /src/main/resources/application-local.yml
+
+# Frontend
+/front/node_modules/
+/front/dist/
+/front/.env.local
+/front/.env.*.local
+/front/*.log
+
+# WorkBuddy
+/.workbuddy/
